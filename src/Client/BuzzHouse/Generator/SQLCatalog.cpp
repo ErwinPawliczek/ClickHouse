@@ -407,6 +407,16 @@ bool SQLBase::isDettached() const
     return (!db || db->isAttached()) && attached != DetachStatus::ATTACHED;
 }
 
+bool SQLBase::isKnownToDolorByCurrentName() const
+{
+    if (!isAnyLakeEngine() && !isDataFileEngine())
+    {
+        return true;
+    }
+    return dolor_database_name.has_value() && dolor_table_name.has_value() && dolor_database_name.value() == getDatabaseName()
+        && dolor_table_name.value() == getBaseName(false);
+}
+
 String SQLBase::getDatabaseName() const
 {
     return db ? db->getName() : "default";
