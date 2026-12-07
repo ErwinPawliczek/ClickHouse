@@ -3422,8 +3422,7 @@ class TestCase:
         same order, so the last one wins. The MergeTree settings are left out: the client applies
         them by rewriting `CREATE TABLE` queries, which only `clickhouse-client` does."""
         args = self.testcase_args
-        explicit_names = {option.split("=", 1)[0] for option in args.client_option or []}
-        settings = [(name, str(value)) for name, value in self.settings_without_overridden_groups(explicit_names).items()]
+        settings = [(name, str(value)) for name, value in self.settings_without_overridden_groups(self.explicit_setting_names()).items()]
         settings += [option.split("=", 1) for option in args.client_option or []]
         settings += [(name, str(value)) for name, value in self.feature_tag_override_settings().items()]
         settings.append(("log_comment", f"{args.testcase_basename}-{database}"))
@@ -3523,13 +3522,21 @@ class TestCase:
                     return True
         return False
 
+    def explicit_setting_names(self, client_options=""):
+        """The names of the settings that the caller sets explicitly: client options (`--client-option` and
+        `CLICKHOUSE_CLIENT_OPT`) and the parameters of `CLICKHOUSE_URL_PARAMS`."""
+        names = set(re.findall(r"--([A-Za-z0-9_]+)", f"{self.base_client_options} {client_options or ''}"))
+        names.update(option.split("=", 1)[0] for option in self.testcase_args.client_option or [])
+        names.update(re.findall(r"(?:^|&)([A-Za-z0-9_]+)=", self.base_url_params))
+        return names
+
     def settings_without_overridden_groups(self, explicit_names):
-        """`effective_settings` without the drawn members of a group of `coupled_settings` that an explicit client
-        option overrides in part: the rest of the drawn group may not be valid with the explicit value, so the whole
-        group is left to the explicit option and the defaults. Settings passed with `--settings` are the user's own,
-        not drawn, and are kept as they are."""
+        """`effective_settings` without the drawn members of a group of `coupled_settings` that an explicit setting
+        overrides in part: the rest of the drawn group may not be valid with the explicit value, so the whole group is
+        left to the explicit setting and the defaults. Settings that are not drawn (passed with `--settings`, or
+        restored from a diagnostics artifact as they were applied) are kept as they are."""
         settings = self.effective_settings
-        if not settings or self.testcase_args.fixed_settings:
+        if not settings or not self.settings_are_drawn:
             return settings
         for group in SettingsRandomizer.coupled_settings:
             if explicit_names.intersection(group):
@@ -3538,8 +3545,9 @@ class TestCase:
 
     def add_effective_settings(self, client_options):
         new_options = ""
-        effective_settings = self.settings_without_overridden_groups(
-            set(re.findall(r"--([A-Za-z0-9_]+)", f"{self.base_client_options} {client_options or ''}")))
+        effective_settings = self.settings_without_overridden_groups(self.explicit_setting_names(client_options))
+        # As the test runs them, which is what a diagnostics artifact saves.
+        self.applied_settings = effective_settings
         if effective_settings:
             http_params = self.http_format_settings(effective_settings)
             if len(self.base_url_params) == 0:
@@ -4090,6 +4098,10 @@ class TestCase:
         # - If user passed fixed settings, use them exclusively.
         # - Otherwise, use randomized (if allowed), else empty.
         self.effective_settings = fixed_settings if fixed_settings else base_settings
+        # Drawn settings are filtered against explicit ones (see `settings_without_overridden_groups`), settings passed
+        # with `--settings` are not.
+        self.settings_are_drawn = not fixed_settings
+        self.applied_settings = self.effective_settings
         self.effective_merge_tree_settings = fixed_mt_settings if fixed_mt_settings else base_mt_settings
 
         # Deterministic, not random: the id is part of the distributed cache key, so the same data
@@ -6058,6 +6070,8 @@ def run_diagnose_from_artifacts(args, stop_testing):
             # Override settings with the saved artifact values (disable randomization)
             test_case.effective_settings = settings
             test_case.effective_merge_tree_settings = mt_settings
+            # The artifact saved the settings as the failed run applied them.
+            test_case.settings_are_drawn = False
 
             client_options = get_additional_client_options(args)
 
@@ -6375,7 +6389,7 @@ def run_tests_array(
                 save_random_settings_artifact(
                     args,
                     test_case.name,
-                    test_case.effective_settings,
+                    test_case.applied_settings,
                     test_case.effective_merge_tree_settings,
                 )
 
