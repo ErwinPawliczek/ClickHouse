@@ -21,7 +21,7 @@ node = cluster.add_instance(
     # Disable `with_remote_database_disk` as `test_create_table` might access minIO and expect `DNS_ERROR`. However, minIO might be enabled when `with_remote_database_disk` is enabled;
     with_remote_database_disk=False,
     # The stage tasks of a distributed plan log as `<uuid>::stage_*`, missing the probes' query id prefix filter.
-    use_distributed_plan=False,
+    use_make_distributed_plan=False,
 )
 base_search_query = "SELECT COUNT() FROM system.query_log WHERE query LIKE "
 
