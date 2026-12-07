@@ -7864,6 +7864,10 @@ ORDER BY (test_name, callee_offset)
         blacklist_check.extend(
             try_get_skip_list(base_dir, "../distributed_plan_blacklist.txt")
         )
+        # Tests that fail at random: a failure is tolerated, but they are not required to fail.
+        blacklist_tolerate_only.extend(
+            try_get_skip_list(base_dir, "../distributed_plan_flaky_blacklist.txt")
+        )
 
     if os.getenv("CLOUD_ENABLE_PARALLEL_REPLICAS", "0") == "1":
         private_skip_list_parallel_replicas = try_get_skip_list(

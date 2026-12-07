@@ -1,0 +1,12 @@
+    Tests that fail at random with `make_distributed_plan` enabled (tests/config/users.d/make_distributed_plan.xml), one name per line.
+    A failure is tolerated, a pass is not reported. Remove a test from here when its issue is fixed.
+
+    A merge between the coordinator's choice of parts and the worker's read fails the query with `NO_SUCH_DATA_PART`, https://github.com/ClickHouse/ClickHouse/issues/138313
+01702_system_query_log
+02703_row_policy_for_database
+02796_calculate_text_stack_trace
+03443_shared_storage_snapshots
+
+    The progress of a query misses whole worker tasks, so the client never shows the waited time, https://github.com/ClickHouse/ClickHouse/issues/138312
+05213_client_progress_scheduler_io_waited
+05219_client_progress_scheduler_io_write_waited

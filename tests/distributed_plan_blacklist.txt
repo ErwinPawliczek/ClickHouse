@@ -15,3 +15,38 @@
 04365_lazy_materialization_split_step_oob
 04489_vector_search_rescoring_lazy_materialization
 04540_lazy_materialization_final_limit_no_order
+
+    `ALTER DELETE` drops a part with no matching row: the per-part precheck counts over the whole table, https://github.com/ClickHouse/ClickHouse/issues/138433
+04035_mutation_partition_pruning
+
+    A serialized plan cannot resolve an executable or WebAssembly UDF (`UNKNOWN_FUNCTION`), https://github.com/ClickHouse/ClickHouse/issues/138434
+03206_wasm_module_manage
+03207_wasm_fault
+03668_wasm_support_v128
+03925_wasm_abi_buf_out_of_bounds
+03926_wasm_limit_large_module
+03985_wasm_abi_buffered_digest
+03986_wasm_deterministic_constant_folding
+04006_wasm_type_coercion
+04008_wasm_exceptions
+04009_wasm_type_coercion_rowbinary
+04010_wasm_type_coercion_rejection_buffered
+04011_wasm_type_coercion_float
+04012_wasm_type_coercion_i64
+04013_wasm_type_coercion_int_to_float
+04064_bare_function_name_as_lambda
+04210_wasm_assemblyscript_abi
+04212_bare_function_name_as_lambda_wasm
+04259_wasm_udf_enable_fuel
+04260_wasm_abi_buffered_buffers
+04545_wasm_abi_buffered_empty_result
+04813_wasm_abi_buffered_text_format_split
+05043_wasm_abi_buf_null_data
+05145_join_disjunctions_push_down_wasm_udf
+05899_wasm_assemblyscript_abort_string_decode
+
+    An AI function on a worker has no user and throws `ACCESS_DENIED`, https://github.com/ClickHouse/ClickHouse/issues/138435
+05441_ai_functions_privileges
+
+    The storage limits in the `SETTINGS` of a subquery are lost in a shipped fragment, https://github.com/ClickHouse/ClickHouse/issues/122724
+05019_settings_constraints_nested_settings_clamp
