@@ -264,6 +264,18 @@ def dir_needs_local_plan(test_dir):
     return False
 
 
+INTERSERVER_PORT_RE = re.compile(rb"<interserver_https?_port>|^\s*interserver_https?_port\s*:", re.MULTILINE)
+
+
+def configs_have_interserver_port(paths):
+    for path in paths:
+        if os.path.isfile(path):
+            with open(path, "rb") as f:
+                if INTERSERVER_PORT_RE.search(f.read()):
+                    return True
+    return False
+
+
 # ASan, MSan and TSan reports start with a `=====` banner; UBSan and CFI diagnostics reports have none.
 SANITIZER_SIGNS = ("==================", ": runtime error: ")
 # For `zgrep` (basic regex alternation).
@@ -7298,6 +7310,11 @@ class ClickHouseInstance:
             use_distributed_plan = False
         # `make_distributed_plan` would turn off what the test exercises.
         if use_distributed_plan and dir_needs_local_plan(self.cluster.base_dir):
+            use_distributed_plan = False
+        # The worker is served on the interserver port: without one every distributed query throws.
+        if use_distributed_plan and not configs_have_interserver_port(
+            [p.join(instance_config_dir, self.main_config_name)] + self.custom_main_config_paths
+        ):
             use_distributed_plan = False
         # Prefer specified in the test option:
         if self.use_distributed_plan is not None:
