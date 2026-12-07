@@ -2312,7 +2312,27 @@ class SettingsRandomizer:
         "text_index_postings_intersection_algorithm": lambda: random.choice(["auto", "bruteforce", "leapfrog"]),
         "optimize_trivial_group_by_limit_query": lambda: random.random() > 0.05,
         "query_plan_top_k_through_join": lambda: random.random() > 0.05,
-        "query_plan_push_limit_by_into_sort": lambda: random.random() > 0.05,
+        # Each sorted stream of `ORDER BY ... LIMIT BY ... LIMIT` stops reading once it has enough rows
+        "query_plan_push_down_limit_below_limit_by": lambda: random.random() > 0.05,
+        # Read the subcolumns of a column in place of the whole column when nothing else of it is used
+        "query_plan_remove_unused_subcolumns": lambda: random.random() > 0.05,
+        # Drop `DISTINCT` from the aggregate functions that ignore identical values
+        "optimize_redundant_distinct_in_aggregate_functions": lambda: random.random() > 0.05,
+        # Execute `INTERSECT DISTINCT` and `EXCEPT DISTINCT` as a join
+        "rewrite_intersect_except_distinct_to_join": lambda: random.random() > 0.05,
+        # The adaptive aggregator combines the rows of a key when every aggregate is `argMin` or `argMax`
+        "adaptive_aggregator_combine_arg_min_max": lambda: random.random() > 0.05,
+        # A hash join switches its tables to the Robin Hood mode when growing them would make it spill
+        "enable_robin_hood_hash_under_memory_pressure": lambda: random.random() > 0.05,
+        # Take CPU slots for the threads that analyze indexes
+        "use_concurrency_control_for_indexes": lambda: random.random() > 0.1,
+        # 2 merges the temporary files of an external sort two at a time, in many passes; 0 has no limit
+        "max_external_merge_fan_in": lambda: random.choice([0, 2, 64]),
+        # Listing globbed paths on S3 on one thread or several
+        "s3_list_object_parallelism": lambda: random.choice([1, 4, 16]),
+        # Aggregates over sliding window frames from this many rows are calculated from merged partial results;
+        # 0 and 1 use them for every frame, a huge value never
+        "window_sliding_aggregation_min_frame_rows": lambda: random.choice([0, 1, 1000, 1000000000]),
         # Copies filter conjuncts across equi-join keys so primary-key pruning fires on the
         # other side - the family that produced the LEFT JOIN reorder and NaN push-down bugs.
         "query_plan_propagate_predicate_across_join": lambda: random.randint(0, 1),
@@ -2692,7 +2712,7 @@ class SettingsRandomizer:
             else:
                 random_settings[setting] = generator()
         # Bytes-vs-Ratio choice is made per test, not per process. Sets of `IN` make their own choice.
-        random_settings.update(randomize_external_thresholds(["sort", "group_by", "distinct"]))
+        random_settings.update(randomize_external_thresholds(["sort", "group_by", "distinct", "limit_by"]))
         random_settings.update(randomize_external_thresholds(["set"]))
         for setting, other_setting in SettingsRandomizer.dependent_settings.items():
             random_settings[setting] = random_settings[other_setting]
