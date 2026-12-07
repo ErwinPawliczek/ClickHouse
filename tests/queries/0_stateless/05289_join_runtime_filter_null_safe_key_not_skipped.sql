@@ -16,7 +16,7 @@ INSERT INTO t_rf_nse_right SELECT number % 50000, intDiv(number, 50000) FROM num
 
 SET enable_parallel_replicas = 0;
 SET enable_join_runtime_filters = 1, join_algorithm = 'parallel_hash', collect_hash_table_stats_during_joins = 1,
-    join_runtime_filter_size_from_hash_table_stats = 1, join_runtime_bloom_filter_max_ratio_of_set_bits = 0.05,
+    join_runtime_filter_size_from_hash_table_stats = 1, join_runtime_bloom_filter_max_ratio_of_set_bits = 0.005,
     query_plan_join_swap_table = 0;
 -- Pin (randomized in CI): the first run has no statistics to size the filter by, and a filter of
 -- 1024 bytes, or 10 hash functions per key, is too dense for 50000 keys, so it is dropped and checks no rows.

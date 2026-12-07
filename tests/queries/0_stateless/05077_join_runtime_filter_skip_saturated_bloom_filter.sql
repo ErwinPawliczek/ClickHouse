@@ -17,7 +17,7 @@ INSERT INTO t_rf_right_pair SELECT number % 100000, intDiv(number, 100000) FROM 
 
 SET enable_parallel_replicas = 0;
 SET enable_join_runtime_filters = 1, join_algorithm = 'parallel_hash', collect_hash_table_stats_during_joins = 1,
-    join_runtime_filter_size_from_hash_table_stats = 1, join_runtime_bloom_filter_max_ratio_of_set_bits = 0.05,
+    join_runtime_filter_size_from_hash_table_stats = 1, join_runtime_bloom_filter_max_ratio_of_set_bits = 0.005,
     query_plan_join_swap_table = 0;
 -- Pinned (randomized in CI): a threshold above the probe side's 100000 rows skips the filter altogether.
 SET join_runtime_filter_min_probe_rows = 1000;
