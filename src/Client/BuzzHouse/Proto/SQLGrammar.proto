@@ -1783,6 +1783,8 @@ message CreateTable {
     required TableEngine engine = 9;
     optional CreateTableSelect as_select_stmt = 10;
     optional string comment = 11;
+    /// ATTACH with a full definition instead of CREATE
+    optional bool is_attach = 12;
 }
 
 enum SQLObject {
@@ -2417,10 +2419,11 @@ message Alter {
 message Attach {
     required SQLObject sobject = 1;
     required SQLObjectName object = 2;
-    optional string uuid = 3;
+    reserved 3;
     optional Cluster cluster = 4;
     optional bool as_replicated = 5;
     optional SettingValues setting_values = 6;
+    optional bool if_not_exists = 7;
 }
 
 message Detach {
@@ -2430,6 +2433,7 @@ message Detach {
     optional bool permanently = 4;
     optional bool sync = 5;
     optional SettingValues setting_values = 6;
+    optional bool if_exists = 7;
 }
 
 message LightweightSyncReplica {

@@ -395,6 +395,7 @@ public:
 
     [[nodiscard]] bool isAttached() const;
 
+    /// Detached itself in an attached database, so ATTACH can bring it back
     [[nodiscard]] bool isDettached() const;
 
     [[nodiscard]] String getDatabaseName() const;

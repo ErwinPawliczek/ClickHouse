@@ -403,7 +403,8 @@ bool SQLBase::isAttached() const
 
 bool SQLBase::isDettached() const
 {
-    return (db && db->attached != DetachStatus::ATTACHED) || attached != DetachStatus::ATTACHED;
+    /// Only the object itself: it can't be attached while its database is detached
+    return (!db || db->isAttached()) && attached != DetachStatus::ATTACHED;
 }
 
 String SQLBase::getDatabaseName() const

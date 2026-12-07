@@ -2703,12 +2703,11 @@ std::optional<String> StatementGenerator::pickAttachOrDetachObject(RandomGenerat
 
 void StatementGenerator::generateAttach(RandomGenerator & rg, Attach * att)
 {
-    const std::optional<String> cluster = pickAttachOrDetachObject(rg, true, att);
+    /// Sometimes target an attached object, `IF NOT EXISTS` makes it a no-op
+    const bool pick_attached = SQLMask[static_cast<size_t>(SQLOp::Detach)] && rg.nextSmallNumber() < 2;
+    const std::optional<String> cluster = pickAttachOrDetachObject(rg, !pick_attached, att);
 
-    if (rg.nextSmallNumber() < 2)
-    {
-        att->set_uuid(rg.nextUUID());
-    }
+    att->set_if_not_exists(pick_attached || rg.nextSmallNumber() < 3);
     setClusterClause(rg, cluster, att->mutable_cluster());
     /* Not generating AS REPLICATED because it's not well supported
     if (att->sobject() != SQLObject::DATABASE && rg.nextSmallNumber() < 3)
@@ -2726,6 +2725,7 @@ void StatementGenerator::generateDetach(RandomGenerator & rg, Detach * det)
     setClusterClause(rg, pickAttachOrDetachObject(rg, false, det), det->mutable_cluster());
     det->set_permanently(det->sobject() != SQLObject::DATABASE && rg.nextSmallNumber() < 4);
     det->set_sync(rg.nextSmallNumber() < 4);
+    det->set_if_exists(rg.nextSmallNumber() < 3);
     if (rg.nextMediumNumber() < 6)
     {
         generateSettingValues(rg, formatSettings, det->mutable_setting_values());
@@ -4086,6 +4086,11 @@ void StatementGenerator::attachOrDetachObject(const String & tkey, const DetachS
 
         if constexpr (std::is_same_v<T, std::shared_ptr<SQLDatabase>>)
         {
+            if (status == DetachStatus::ATTACHED && obj->isAttached())
+            {
+                /// A no-op `ATTACH DATABASE IF NOT EXISTS`, it must not reattach the tables detached inside
+                return;
+            }
             obj->attached = status;
             for (auto & [_, table] : this->tables)
             {

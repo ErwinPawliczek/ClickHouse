@@ -3209,6 +3209,20 @@ void StatementGenerator::generateNextCreateTable(RandomGenerator & rg, const boo
     }
     /// For catalog tables, they are already created in the catalog
     ct->set_if_not_exists(next.getLakeCatalog() != LakeCatalog::None);
+    /// ATTACH with a full definition takes it as stored, so the server skips the checks of a fresh CREATE.
+    /// `Ordinary` rejects a UUID and the others require one; get it wrong sometimes too
+    if (rg.nextMediumNumber() < 8)
+    {
+        ct->set_is_attach(true);
+        if ((next.db && next.db->isOrdinaryDatabase()) == (rg.nextMediumNumber() < 91))
+        {
+            ct->clear_uuid();
+        }
+        else
+        {
+            ct->set_uuid(rg.nextUUID());
+        }
+    }
     if (next.hasDatabasePeer())
     {
         flatTableColumnPath(0, next.cols, [](const SQLColumn & c) { return c.canBeInserted(); });

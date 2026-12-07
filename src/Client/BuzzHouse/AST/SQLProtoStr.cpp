@@ -3301,7 +3301,14 @@ CONV_FN(CreateTableSelect, create_table)
 
 void CreateTableToString(String & ret, const CreateTable & create_table)
 {
-    CreateOrReplaceToString(ret, create_table.create_opt());
+    if (create_table.is_attach())
+    {
+        ret += "ATTACH";
+    }
+    else
+    {
+        CreateOrReplaceToString(ret, create_table.create_opt());
+    }
     ret += " ";
     if (create_table.is_temp())
     {
@@ -4668,6 +4675,10 @@ CONV_FN(Attach, at)
     ret += "ATTACH ";
     ret += at.sobject() == SQLObject::VIEW ? "TABLE" : SQLObjectToString(at.sobject());
     ret += " ";
+    if (at.if_not_exists())
+    {
+        ret += "IF NOT EXISTS ";
+    }
     SQLObjectNameToString(ret, at.object());
     ClusterToString(ret, true, at.cluster());
     if (at.sobject() != SQLObject::DATABASE && at.has_as_replicated())
@@ -4684,6 +4695,10 @@ CONV_FN(Detach, dt)
     ret += "DETACH ";
     ret += dt.sobject() == SQLObject::VIEW ? "TABLE" : SQLObjectToString(dt.sobject());
     ret += " ";
+    if (dt.if_exists())
+    {
+        ret += "IF EXISTS ";
+    }
     SQLObjectNameToString(ret, dt.object());
     ClusterToString(ret, true, dt.cluster());
     if (dt.permanently())
