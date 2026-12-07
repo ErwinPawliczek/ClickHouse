@@ -8,6 +8,8 @@ SET optimize_aggregation_in_order = 0;
 SET max_bytes_before_external_group_by = 0;
 SET max_bytes_ratio_before_external_group_by = 0;
 SET enable_parallel_single_level_merge = 1;
+-- CI may inject `enable_parallel_single_level_merge_by_index = 0`, and then the merge walks the tables source by source.
+SET enable_parallel_single_level_merge_by_index = 1;
 SET max_rows_to_group_by = 0;
 -- Pin the adaptive aggregator's method-shaping settings to their defaults (same as the sibling 05498): the
 -- randomizer otherwise lowers the freeze thresholds, disables thawing, serializes the plan, or turns off the
