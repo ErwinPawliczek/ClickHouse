@@ -2950,13 +2950,18 @@ class TestCase:
     # `make_distributed_plan` breaks the same way, e.g. by skipping `fuseFilterIntoArrayJoin`.
     # A test that sets `make_distributed_plan` itself compares with a local plan where it doesn't.
     LOCAL_PLAN_RE = re.compile(rb"serialize_query_plan['\"\s=:>]*(0\b|false\b)|make_distributed_plan", re.IGNORECASE)
+    # `EXPLAIN ANALYZE` throws `NOT_IMPLEMENTED` for a distributed plan, and a distributed read skips the query condition
+    # cache, so a test that runs the one or checks the other needs a local plan.
+    FEATURE_OFF_IN_DISTRIBUTED_PLAN_RE = re.compile(rb"(?i:EXPLAIN\s+ANALYZE)|QueryConditionCache|system\.query_condition_cache")
 
     def enables_setting_off_in_distributed_plan(self) -> bool:
         if self._enables_setting_off_in_distributed_plan is None:
             with open(self.case_file, "rb") as file:
                 source = file.read()
             self._enables_setting_off_in_distributed_plan = bool(
-                self.SETTING_OFF_IN_DISTRIBUTED_PLAN_RE.search(source) or self.LOCAL_PLAN_RE.search(source)
+                self.SETTING_OFF_IN_DISTRIBUTED_PLAN_RE.search(source)
+                or self.LOCAL_PLAN_RE.search(source)
+                or self.FEATURE_OFF_IN_DISTRIBUTED_PLAN_RE.search(source)
             )
         return self._enables_setting_off_in_distributed_plan
 
