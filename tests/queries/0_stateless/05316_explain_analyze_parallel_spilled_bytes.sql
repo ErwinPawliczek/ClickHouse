@@ -7,6 +7,9 @@ SET optimize_aggregation_in_order = 0;
 -- Pin to default: CI randomizes min_bytes_before_external_group_by up to 16 MiB, which suppresses the
 -- spilling this test measures.
 SET min_bytes_before_external_group_by = 0;
+-- Pin to default: a small `max_external_merge_fan_in` merges the sorted files in several passes, which write
+-- the data again and count it as spilled too.
+SET max_external_merge_fan_in = 64;
 
 -- Shared scopes must be counted once, even when several processors write spill files.
 -- The sorting threshold is divided between four streams; one byte per stream spills every block.
