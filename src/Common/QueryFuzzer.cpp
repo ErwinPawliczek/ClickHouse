@@ -3004,6 +3004,7 @@ void QueryFuzzer::fuzzCodecFunction(ASTFunction & codec_fn, bool always)
            "ALP",
            "PCO",
            "SZ3",
+           "Wallaby",
            "Quantized"};
 
     /// `Quantized` is declarative: it changes the serialization, so `FirstApplicable` rejects it.
@@ -3051,9 +3052,9 @@ void QueryFuzzer::fuzzCodecFunction(ASTFunction & codec_fn, bool always)
             return makeASTFunction("GDeflate", make_intrusive<ASTLiteral>(UInt64(fuzz_rand() % 12 + 1)));
         else if (chosen == "MinLZ" && fuzz_rand() % 2 == 0)
         {
-            /// Optional compression level: -1, 1 or 2; default is 1.
-            const UInt64 level = fuzz_rand() % 3;
-            return makeASTFunction("MinLZ", level == 0 ? make_intrusive<ASTLiteral>(Int64(-1)) : make_intrusive<ASTLiteral>(level));
+            /// Optional compression level: -1, 1 or 2 for classic blocks, 4 to 7 add entropy coding; default is 1.
+            static const Int64 minlz_levels[] = {-1, 1, 2, 4, 5, 6, 7};
+            return makeASTFunction("MinLZ", make_intrusive<ASTLiteral>(minlz_levels[fuzz_rand() % std::size(minlz_levels)]));
         }
         else if ((chosen == "Delta" || chosen == "DoubleDelta" || chosen == "Gorilla") && fuzz_rand() % 2 == 0)
         {
@@ -3067,7 +3068,11 @@ void QueryFuzzer::fuzzCodecFunction(ASTFunction & codec_fn, bool always)
                 make_intrusive<ASTLiteral>(UInt64(fuzz_rand() % 28 + 1)),
                 make_intrusive<ASTLiteral>(UInt64(fuzz_rand() % 2 == 0 ? 4 : 8)));
         else if (chosen == "T64" && fuzz_rand() % 2 == 0)
-            return makeASTFunction("T64", make_intrusive<ASTLiteral>(String(fuzz_rand() % 2 == 0 ? "bit" : "byte")));
+        {
+            /// Transposition variant; the `_mask` ones keep only the bits that differ in a block
+            static const char * t64_variants[] = {"bit", "byte", "bit_mask", "byte_mask"};
+            return makeASTFunction("T64", make_intrusive<ASTLiteral>(String(t64_variants[fuzz_rand() % std::size(t64_variants)])));
+        }
         else if (chosen == "ALP" && fuzz_rand() % 2 == 0)
         {
             /// Optional encoding variant; must be a bare identifier, not a literal.
