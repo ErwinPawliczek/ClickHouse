@@ -14,6 +14,7 @@ SET join_runtime_bloom_filter_bytes = 256;
 SET join_runtime_filter_from_fixed_hash_table = 0; -- runtime filter from fixed hash table overrides bloom filter.
 SET join_runtime_filter_pass_ratio_threshold_for_disabling = 1; -- avoid disabling because of pass rate.
 SET join_runtime_bloom_filter_max_ratio_of_set_bits = 0.7; -- the saturation threshold the OFF case must cross.
+SET join_runtime_bloom_filter_hash_functions = 0; -- the expected sizes are those for the default number of hash functions.
 
 CREATE TABLE rf_build (k UInt64) ENGINE = MergeTree ORDER BY tuple();
 CREATE TABLE rf_probe (k UInt64) ENGINE = MergeTree ORDER BY tuple();
