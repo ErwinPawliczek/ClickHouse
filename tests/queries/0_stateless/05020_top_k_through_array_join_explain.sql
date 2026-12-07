@@ -4,6 +4,8 @@
 
 -- Disable force_primary_key_reverse_order: Query plan output depends on sort direction
 SET force_primary_key_reverse_order = 0;
+-- CI may inject `query_plan_push_down_limit_below_limit_by = 0`, which takes the outer limit out of the per-stream `LIMIT BY` below.
+SET query_plan_push_down_limit_below_limit_by = 1;
 
 DROP TABLE IF EXISTS t_aj_explain;
 

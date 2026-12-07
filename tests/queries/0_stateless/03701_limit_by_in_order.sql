@@ -7,6 +7,9 @@ SET query_plan_push_limit_by_into_sort = 1;
 -- Settings randomization may inject optimize_limit_by_in_order=0, which drops that
 -- case back to a plain LimitByTransform and breaks the "Sorted w/o ORDER BY" assertion.
 SET optimize_limit_by_in_order = 1;
+-- Pin to default: CI may inject both `LIMIT BY` spill thresholds as `0`, which turns the `ExternalLimitByTransform` of the
+-- plans below into a plain `LimitByTransform`.
+SET max_bytes_before_external_limit_by = 0, max_bytes_ratio_before_external_limit_by = 0.5;
 
 DROP TABLE IF EXISTS 03701_unsorted, 03701_sorted;
 

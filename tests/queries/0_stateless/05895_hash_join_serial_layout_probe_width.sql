@@ -1,4 +1,4 @@
--- Random settings limits: materialize_statistics_on_insert=(1, 1)
+-- Random settings limits: materialize_statistics_on_insert=(1, 1); use_statistics_for_part_pruning=(1, 1)
 -- A hash join whose serial layout `parallel_hash_join_threshold` chose still runs a single-stream probe in `max_threads` streams,
 -- unless the probe has no work for them.
 -- https://github.com/ClickHouse/ClickHouse/issues/131379
