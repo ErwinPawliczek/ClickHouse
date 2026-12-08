@@ -22,3 +22,6 @@
 
     `ALTER DELETE` drops a part with no matching row, https://github.com/ClickHouse/ClickHouse/issues/138433
 04652_mutate_part_ahead_of_table_metadata_version
+
+    A normal projection is not used, so the test passes only when the default `basic` statistics prune the part: it fails when `auto_statistics_types` is randomized without the minimum and maximum
+01710_projection_vertical_merges
