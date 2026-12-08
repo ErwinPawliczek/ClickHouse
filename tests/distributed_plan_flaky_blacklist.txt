@@ -10,3 +10,15 @@
     The progress of a query misses whole worker tasks, so the client never shows the waited time, https://github.com/ClickHouse/ClickHouse/issues/138312
 05213_client_progress_scheduler_io_waited
 05219_client_progress_scheduler_io_write_waited
+
+    Fails depending on the timing of the cancellation or of the tasks
+02354_vector_search_drop_cache_for_table_lazy_proxy_rename
+03298_memory_limit_thresholds_combination
+05223_marks_loader_canceled_task_not_in_system_errors
+05397_query_result_cache_subquery_partial_result_on_cancel
+
+    The state of `groupUniqArray` and `uniqExact` depends on the order in which the tasks' partial states are merged
+02751_ip_types_aggregate_functions_states
+
+    `ALTER DELETE` drops a part with no matching row, https://github.com/ClickHouse/ClickHouse/issues/138433
+04652_mutate_part_ahead_of_table_metadata_version

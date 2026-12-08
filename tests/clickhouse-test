@@ -4915,13 +4915,15 @@ class TestCase:
                         result.reason = FailureReason.NOT_SUPPORTED_IN_CLOUD_POSTFILTER
                         break
 
-            if self.name in suite.blacklist_check:
+            # A `.sql.j2` test runs as `<name>.gen.sql`, the blacklists name it `<name>`
+            blacklist_name = removesuffix(self.name, ".gen")
+            if blacklist_name in suite.blacklist_check:
                 if result.status == TestStatus.OK:
                     result.status = TestStatus.NOT_FAILED
                     result.reason = FailureReason.NOT_FAILED
                 if result.status == TestStatus.FAIL:
                     result.status = TestStatus.SKIPPED
-            elif self.name in suite.blacklist_tolerate_only:
+            elif blacklist_name in suite.blacklist_tolerate_only:
                 if result.status == TestStatus.FAIL:
                     result.status = TestStatus.SKIPPED
 
