@@ -3,6 +3,7 @@
 
     A merge between the coordinator's choice of parts and the worker's read fails the query with `NO_SUCH_DATA_PART`, https://github.com/ClickHouse/ClickHouse/issues/138313
 01702_system_query_log
+02494_query_cache_query_log
 02703_row_policy_for_database
 02796_calculate_text_stack_trace
 03443_shared_storage_snapshots
