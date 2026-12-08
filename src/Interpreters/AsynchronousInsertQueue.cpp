@@ -1070,9 +1070,14 @@ std::string_view AsynchronousInsertQueue::getReasonToInsertSynchronously(
         return "query runs inside a transaction";
     if (!table)
         return {};
-    /// The inlined-data route asks before the access check, and the insert fails it anyway for a user who cannot see the table.
+    /// The inlined-data route asks before the access check, so do not tell what the insert reaches to a user
+    /// whom `preprocessInsertQuery` rejects with the same check.
     const auto table_id = table->getStorageID();
-    if (!query_context->getAccess()->isGranted(AccessType::SHOW_TABLES, table_id.database_name, table_id.table_name))
+    const auto metadata_snapshot = table->getInMemoryMetadataPtr(query_context, false);
+    const auto sample_block = InterpreterInsertQuery::getSampleBlock(
+        query, table, metadata_snapshot, query_context, /* no_destination */ false,
+        query_context->getSettingsRef()[Setting::insert_allow_materialized_columns]);
+    if (!query_context->getAccess()->isGranted(AccessType::INSERT, table_id.database_name, table_id.table_name, sample_block.getNames()))
         return {};
     /// A flush writes many inserts as one block, and a block must not repeat a UNIQUE KEY value.
     if (InsertDependenciesBuilder::insertReachesDestination(

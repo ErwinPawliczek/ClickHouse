@@ -34,10 +34,14 @@ done
 
 rm -f "$DATA"
 
-# Red if a user without privileges learns from the debug log that the table has a UNIQUE KEY.
+# Red if a user without INSERT learns from the debug log that the insert reaches a UNIQUE KEY:
+# with no grants, and with SHOW TABLES on a source whose view target is hidden.
 user="u_${CLICKHOUSE_TEST_UNIQUE_NAME}"
 $CLICKHOUSE_CLIENT -q "CREATE USER $user IDENTIFIED WITH no_password"
+$CLICKHOUSE_CLIENT -q "GRANT SHOW TABLES ON ${CLICKHOUSE_DATABASE}.uk_view_source TO $user"
 CLICKHOUSE_CLIENT_WITH_LOG=$(echo "${CLICKHOUSE_CLIENT}" | sed 's/'"--send_logs_level=${CLICKHOUSE_CLIENT_SERVER_LOGS_LEVEL}"'/--send_logs_level=debug/g')
-$CLICKHOUSE_CLIENT_WITH_LOG --user "$user" "${ASYNC[@]}" -q "INSERT INTO uk_values VALUES (1, 0)" 2>&1 \
-    | grep -o -e 'ACCESS_DENIED' -e 'UNIQUE KEY' | sort -u
+for t in uk_values uk_view_source; do
+    $CLICKHOUSE_CLIENT_WITH_LOG --user "$user" "${ASYNC[@]}" -q "INSERT INTO $t VALUES (1, 0)" 2>&1 \
+        | grep -o -e 'ACCESS_DENIED' -e 'UNIQUE KEY' | sort -u
+done
 $CLICKHOUSE_CLIENT -q "DROP USER $user"
